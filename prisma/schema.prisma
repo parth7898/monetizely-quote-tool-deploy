@@ -1,13 +1,60 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
+}
+
+model Product {
+  id    String @id @default(cuid())
+  name  String
+
+  tiers Tier[]
+}
+
+model Tier {
+  id               String @id @default(cuid())
+  name             String
+  basePricePerSeat Float
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  features TierFeature[]
+}
+
+model Feature {
+  id   String @id @default(cuid())
+  name String
+
+  tiers TierFeature[]
+}
+
+model TierFeature {
+  id String @id @default(cuid())
+
+  tierId    String
+  featureId String
+
+  availability Availability
+  pricingModel PricingModel?
+  price Float?
+
+  tier    Tier    @relation(fields: [tierId], references: [id])
+  feature Feature @relation(fields: [featureId], references: [id])
+
+  @@unique([tierId, featureId])
+}
+
+enum Availability {
+  INCLUDED
+  ADDON
+  NOT_AVAILABLE
+}
+
+enum PricingModel {
+  FIXED
+  PER_SEAT
+  PERCENTAGE
 }
