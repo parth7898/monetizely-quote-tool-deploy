@@ -8,10 +8,11 @@ datasource db {
 }
 
 model Product {
-  id    String @id @default(cuid())
-  name  String
+  id      String @id @default(cuid())
+  name    String
 
-  tiers Tier[]
+  tiers   Tier[]
+  quotes  Quote[]
 }
 
 model Tier {
@@ -23,6 +24,7 @@ model Tier {
   product   Product @relation(fields: [productId], references: [id])
 
   features TierFeature[]
+  quotes   Quote[]
 }
 
 model Feature {
@@ -48,6 +50,40 @@ model TierFeature {
   @@unique([tierId, featureId])
 }
 
+model Quote {
+  id        String   @id @default(cuid())
+  name      String
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  tierId    String
+  tier      Tier    @relation(fields: [tierId], references: [id])
+
+  seats     Int
+
+  term      Term
+  discount  Float    @default(0)
+
+  subtotal  Float
+  total     Float
+
+  items     QuoteItem[]
+
+  createdAt DateTime @default(now())
+}
+
+model QuoteItem {
+  id       String @id @default(cuid())
+
+  quoteId  String
+  quote    Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  label    String
+  formula  String
+  amount   Float
+}
+
 enum Availability {
   INCLUDED
   ADDON
@@ -58,4 +94,10 @@ enum PricingModel {
   FIXED
   PER_SEAT
   PERCENTAGE
+}
+
+enum Term {
+  MONTHLY
+  ANNUAL
+  TWO_YEAR
 }
